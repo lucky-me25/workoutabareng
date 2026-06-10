@@ -1,0 +1,843 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: transparent; color: var(--color-text-primary); }
+  .app { max-width: 680px; }
+
+  .hero {
+    text-align: center; padding: 1.8rem 1rem 1.4rem;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-lg); margin-bottom: 1.4rem;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .hero-eyebrow { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: #9A7A5A; margin-bottom: 5px; }
+  .hero h1 { font-size: 21px; font-weight: 500; margin-bottom: 5px; font-style: italic; }
+  .hero-names { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; letter-spacing: 0.5px; }
+  .countdown-badge {
+    display: inline-block; padding: 5px 16px; border-radius: 20px;
+    background: transparent; border: 1px solid #C9A84C; color: #9A7A2A;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
+  }
+  .quote-strip {
+    margin-top: 12px; padding: 10px 16px;
+    background: var(--color-background-primary);
+    border-radius: var(--border-radius-md);
+    border-left: 3px solid #C48B8B;
+    font-size: 12px; color: var(--color-text-secondary);
+    font-style: italic; line-height: 1.6;
+  }
+
+  .nav-tabs { display: flex; gap: 3px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.4rem; overflow-x: auto; }
+  .nav-tab {
+    padding: 8px 11px; font-size: 12px; font-weight: 500; cursor: pointer;
+    color: var(--color-text-secondary); border-bottom: 2px solid transparent;
+    background: transparent; border-top: none; border-left: none; border-right: none;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .nav-tab.active { color: #5A7E5E; border-bottom-color: #7A9E7E; }
+
+  .profile-tabs { display: flex; gap: 6px; margin-bottom: 1rem; }
+  .ptab {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    border: 0.5px solid var(--color-border-tertiary); background: transparent;
+    cursor: pointer; color: var(--color-text-secondary); transition: all 0.15s;
+  }
+  .ptab.active.bride { background: #EDD5D5; color: #7A3A3A; border-color: #C48B8B; }
+  .ptab.active.groom { background: #C8DEC9; color: #2A5A2E; border-color: #7A9E7E; }
+  .ptab.active.both { background: #EDE0BC; color: #6a4800; border-color: #C9A84C; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.4rem; }
+  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 10px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 500; }
+  .stat-label { font-size: 10px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.4; }
+  .stat-bar { height: 3px; border-radius: 2px; background: var(--color-border-tertiary); margin-top: 8px; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 2px; transition: width 0.4s; background: #7A9E7E; }
+  .stat-fill.rose { background: #C48B8B; }
+
+  .section-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--color-text-secondary); margin-bottom: 10px; }
+
+  .couple-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.4rem; }
+  .compare-side { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 14px; }
+  .compare-side.bride-side { border-top: 3px solid #C48B8B; }
+  .compare-side.groom-side { border-top: 3px solid #7A9E7E; }
+  .compare-name { font-size: 10px; font-weight: 500; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .compare-name.bride { color: #8B3A3A; }
+  .compare-name.groom { color: #2A5E2E; }
+  .compare-stat { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+  .compare-val { font-weight: 500; }
+
+  .streak-quote {
+    background: var(--color-background-primary); border-radius: var(--border-radius-lg);
+    border: 0.5px solid var(--color-border-tertiary); padding: 14px; margin-bottom: 1.4rem;
+    text-align: center;
+  }
+  .streak-num { font-size: 32px; font-weight: 500; color: #7A9E7E; }
+  .streak-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 10px; }
+  .streak-quote-text { font-size: 13px; font-style: italic; color: var(--color-text-primary); line-height: 1.7; }
+  .streak-quote-attr { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; }
+
+  .weekly-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 1.4rem; }
+  .day-box { text-align: center; }
+  .day-name { font-size: 9px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .day-circle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 11px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.15s; }
+  .day-circle.done { background: #7A9E7E; color: white; border-color: #7A9E7E; }
+  .day-circle.done.bride { background: #C48B8B; border-color: #C48B8B; }
+  .day-circle.today { border-color: #C9A84C; }
+
+  .prayer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.4rem; }
+  .prayer-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 13px; }
+  .prayer-card.done { border-color: #7A9E7E; background: #f0f7f0; }
+  .prayer-card.done.bride { border-color: #C48B8B; background: #fdf0f0; }
+  .prayer-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .prayer-time { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .prayer-move { font-size: 11px; background: #eaf3eb; color: #3A6A3E; padding: 4px 8px; border-radius: 6px; margin-bottom: 4px; line-height: 1.5; }
+  .prayer-move.bride { background: #faeaea; color: #7A3A3A; }
+  .prayer-dur { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .check-btn { width: 100%; padding: 6px; font-size: 11px; font-weight: 500; border-radius: 8px; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer; color: var(--color-text-secondary); transition: all 0.15s; }
+  .check-btn.checked { background: #7A9E7E; color: white; border-color: #7A9E7E; }
+  .check-btn.checked.bride { background: #C48B8B; border-color: #C48B8B; }
+
+  .sched-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 13px; display: grid; grid-template-columns: 55px 1fr auto; align-items: start; gap: 10px; margin-bottom: 8px; }
+  .sched-time { font-size: 11px; font-weight: 500; color: #5A7E5E; }
+  .sched-title { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .sched-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; }
+  .sched-focus { font-size: 10px; margin-top: 4px; color: #C48B8B; font-weight: 500; }
+  .sched-tag { font-size: 9px; padding: 2px 7px; border-radius: 10px; font-weight: 500; display: inline-block; white-space: nowrap; }
+  .tag-yoga { background: #EDD5D5; color: #7A3A3A; }
+  .tag-pilates { background: #EDE0BC; color: #6a4800; }
+  .tag-gym { background: #C8DEC9; color: #2A5A2E; }
+  .tag-cardio { background: #dce8fc; color: #1a4a8a; }
+
+  .checklist-wrap { margin-bottom: 1.4rem; }
+  .checklist-item { padding: 11px 13px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 6px; }
+  .checklist-item.checked { background: #f5fbf5; border-color: #C8DEC9; }
+  .checklist-top { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .checklist-top input[type=checkbox] { width: 15px; height: 15px; accent-color: #7A9E7E; flex-shrink: 0; cursor: pointer; }
+  .checklist-text { font-size: 13px; flex: 1; }
+  .checklist-item.checked .checklist-text { text-decoration: line-through; color: var(--color-text-secondary); }
+  .checklist-cat { font-size: 9px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+  .checklist-mood { margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--color-border-tertiary); }
+  .mood-label { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .mood-note-input { width: 100%; padding: 6px 9px; border-radius: 7px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); font-size: 12px; font-family: inherit; color: var(--color-text-primary); resize: none; line-height: 1.5; }
+  .mood-note-input:focus { outline: none; border-color: #7A9E7E; }
+  .mood-emojis { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .mood-emoji { font-size: 18px; cursor: pointer; opacity: 0.4; transition: opacity 0.1s, transform 0.1s; border: none; background: transparent; padding: 0; }
+  .mood-emoji.sel { opacity: 1; transform: scale(1.2); }
+  .mood-saved { font-size: 10px; color: #7A9E7E; margin-top: 4px; display: none; }
+
+  .week-avg { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px; margin-bottom: 1.4rem; text-align: center; }
+  .week-avg h3 { font-size: 13px; font-weight: 500; margin-bottom: 12px; }
+  .avg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .avg-item { font-size: 10px; color: var(--color-text-secondary); }
+  .avg-val { font-size: 18px; font-weight: 500; color: var(--color-text-primary); display: block; }
+
+  .move-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 1rem; }
+  .move-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 13px; }
+  .move-type-tag { font-size: 9px; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-bottom: 5px; font-weight: 500; }
+  .move-name { font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .move-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.55; margin-bottom: 5px; }
+  .move-meta { font-size: 10px; color: #5A7E5E; font-weight: 500; }
+  .move-focus { font-size: 10px; color: #C48B8B; margin-top: 2px; }
+
+  .focus-badge { display: inline-block; font-size: 9px; padding: 2px 7px; border-radius: 10px; margin-right: 3px; margin-bottom: 3px; font-weight: 500; }
+  .focus-bride { background: #EDD5D5; color: #7A3A3A; }
+  .focus-groom { background: #C8DEC9; color: #2A5A2E; }
+  .focus-both { background: #EDE0BC; color: #6a4800; }
+
+  .tips-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.4rem; }
+  .tip-card { background: var(--color-background-primary); border-left: 3px solid #7A9E7E; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 11px 13px; }
+  .tip-title { font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+  .tip-text { font-size: 11px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  .recap-form { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 15px; margin-bottom: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+  .form-group { display: flex; flex-direction: column; gap: 3px; }
+  .form-label { font-size: 10px; color: var(--color-text-secondary); }
+  .form-input { padding: 7px 9px; border-radius: 8px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); font-size: 12px; color: var(--color-text-primary); font-family: inherit; }
+  .form-input:focus { outline: none; border-color: #7A9E7E; }
+  .form-select { padding: 7px 9px; border-radius: 8px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); font-size: 12px; font-family: inherit; color: var(--color-text-primary); }
+  .save-btn { width: 100%; padding: 9px; border-radius: var(--border-radius-md); background: #7A9E7E; color: white; border: none; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+  .save-btn:hover { background: #4A6E4E; }
+
+  .log-entry { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 13px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+  .log-who-bride { border-left: 3px solid #C48B8B; }
+  .log-who-groom { border-left: 3px solid #7A9E7E; }
+  .log-info { font-size: 13px; font-weight: 500; }
+  .log-detail { font-size: 11px; color: var(--color-text-secondary); }
+  .log-date { font-size: 10px; color: var(--color-text-secondary); text-align: right; }
+  .delete-btn { font-size: 10px; color: var(--color-text-secondary); cursor: pointer; padding: 2px 5px; border-radius: 4px; border: none; background: transparent; }
+  .delete-btn:hover { color: #c00; }
+
+  .progress-bar-wrap { margin-bottom: 1.4rem; }
+  .progress-item { margin-bottom: 11px; }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .progress-name { font-size: 12px; font-weight: 500; }
+  .progress-pct { font-size: 11px; color: var(--color-text-secondary); }
+  .progress-track { height: 5px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+
+  .content-section { display: none; }
+  .content-section.active { display: block; }
+
+  .focus-header { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; margin-bottom: 12px; }
+  .focus-header h4 { font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+
+<div class="hero">
+  <div class="hero-eyebrow">Pre-wedding wellness journal</div>
+  <h1>Counting Our Wedding Days</h1>
+  <div class="hero-names">Puri &amp; Fiqar &mdash; bersama menuju hari istimewa</div>
+  <div class="countdown-badge" id="countdown-badge">Menghitung hari...</div>
+  <div class="quote-strip" id="hero-quote">"Setiap langkah kecil yang kamu ambil hari ini adalah hadiah untuk dirimu sendiri di hari pernikahan."</div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('dashboard',this)">Dashboard</button>
+  <button class="nav-tab" onclick="showSection('jadwal',this)">Jadwal</button>
+  <button class="nav-tab" onclick="showSection('gerakan',this)">Gerakan</button>
+  <button class="nav-tab" onclick="showSection('recap',this)">Recap</button>
+  <button class="nav-tab" onclick="showSection('tips',this)">Tips</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="section-dashboard" class="content-section active">
+  <div class="profile-tabs">
+    <button class="ptab active bride" onclick="setProfile('bride',this)"><i class="ti ti-heart" aria-hidden="true"></i> Puri (Bride)</button>
+    <button class="ptab" onclick="setProfile('groom',this)"><i class="ti ti-leaf" aria-hidden="true"></i> Fiqar (Groom)</button>
+    <button class="ptab" onclick="setProfile('both',this)"><i class="ti ti-users" aria-hidden="true"></i> Berdua</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-week">0</div>
+      <div class="stat-label">Workout minggu ini</div>
+      <div class="stat-bar"><div class="stat-fill" id="fill-week" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-prayer">0/5</div>
+      <div class="stat-label">Mini-workout hari ini</div>
+      <div class="stat-bar"><div class="stat-fill" id="fill-prayer" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-streak">0</div>
+      <div class="stat-label">Streak hari</div>
+      <div class="stat-bar"><div class="stat-fill" id="fill-streak" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Total sesi</div>
+      <div class="stat-bar"><div class="stat-fill" id="fill-total" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="streak-quote" id="streak-block">
+    <div class="streak-num" id="streak-big">0</div>
+    <div class="streak-label" id="streak-name-label">hari streak — Puri</div>
+    <div class="streak-quote-text" id="streak-q-text">"Mulai hari ini. Versi terbaik dirimu menunggumu."</div>
+    <div class="streak-quote-attr" id="streak-q-attr">— untuk Puri, hari ke-0</div>
+  </div>
+
+  <div class="section-label">7 hari terakhir</div>
+  <div class="weekly-grid" id="weekly-grid"></div>
+
+  <div class="section-label">Perbandingan capaian berdua</div>
+  <div class="couple-compare">
+    <div class="compare-side bride-side">
+      <div class="compare-name bride"><i class="ti ti-heart" aria-hidden="true"></i> Puri (Bride)</div>
+      <div class="compare-stat"><span>Total sesi</span><span class="compare-val" id="b-total">0</span></div>
+      <div class="compare-stat"><span>Streak</span><span class="compare-val" id="b-streak">0 hari</span></div>
+      <div class="compare-stat"><span>Minggu ini</span><span class="compare-val" id="b-week">0</span></div>
+      <div class="compare-stat"><span>Mini-workout</span><span class="compare-val" id="b-prayer">0/5</span></div>
+      <div style="margin-top:8px; font-size:10px; color:#8B3A3A; font-weight:500;">Fokus: Perut · Dada · Paha · Lengan</div>
+    </div>
+    <div class="compare-side groom-side">
+      <div class="compare-name groom"><i class="ti ti-leaf" aria-hidden="true"></i> Fiqar (Groom)</div>
+      <div class="compare-stat"><span>Total sesi</span><span class="compare-val" id="g-total">0</span></div>
+      <div class="compare-stat"><span>Streak</span><span class="compare-val" id="g-streak">0 hari</span></div>
+      <div class="compare-stat"><span>Minggu ini</span><span class="compare-val" id="g-week">0</span></div>
+      <div class="compare-stat"><span>Mini-workout</span><span class="compare-val" id="g-prayer">0/5</span></div>
+      <div style="margin-top:8px; font-size:10px; color:#2A5E2E; font-weight:500;">Fokus: Perut · Dada · Pinggul · All body</div>
+    </div>
+  </div>
+</div>
+
+<!-- JADWAL -->
+<div id="section-jadwal" class="content-section">
+  <div class="profile-tabs">
+    <button class="ptab active bride" onclick="setProfile('bride',this);renderJadwal()"><i class="ti ti-heart" aria-hidden="true"></i> Puri</button>
+    <button class="ptab" onclick="setProfile('groom',this);renderJadwal()"><i class="ti ti-leaf" aria-hidden="true"></i> Fiqar</button>
+  </div>
+
+  <div class="section-label">Mini-workout setelah sholat (5–10 menit)</div>
+  <div class="prayer-grid" id="prayer-grid"></div>
+
+  <div class="section-label">Jadwal sesi utama harian</div>
+  <div id="schedule-grid"></div>
+
+  <div class="section-label">Checklist harian + catatan mood</div>
+  <div class="checklist-wrap" id="checklist-wrap"></div>
+
+  <div class="week-avg">
+    <h3>Rata-rata kompilasi 7 hari terakhir</h3>
+    <div class="avg-grid">
+      <div class="avg-item"><span class="avg-val" id="avg-prayer">0%</span>Mini-workout</div>
+      <div class="avg-item"><span class="avg-val" id="avg-sched">0%</span>Sesi utama</div>
+      <div class="avg-item"><span class="avg-val" id="avg-check">0%</span>Checklist</div>
+    </div>
+  </div>
+</div>
+
+<!-- GERAKAN -->
+<div id="section-gerakan" class="content-section">
+  <div class="focus-header">
+    <h4>Fokus area per profil</h4>
+    <div>
+      <span class="focus-badge focus-bride"><i class="ti ti-heart" aria-hidden="true"></i> Puri: Perut · Dada · Paha · Lengan</span>
+      <span class="focus-badge focus-groom"><i class="ti ti-leaf" aria-hidden="true"></i> Fiqar: Perut · Dada · Pinggul · All body</span>
+      <span class="focus-badge focus-both">Bersama: Postur pernikahan</span>
+    </div>
+  </div>
+
+  <div class="section-label">Mini-workout setelah sholat</div>
+  <div class="move-grid" id="prayer-moves-grid"></div>
+
+  <div class="section-label" style="margin-top:1rem;">Yoga & pilates — Puri (perut, dada, paha, lengan)</div>
+  <div class="move-grid" id="yoga-moves-grid"></div>
+
+  <div class="section-label" style="margin-top:1rem;">Gym & strength — Fiqar (all body, perut, dada, pinggul)</div>
+  <div class="move-grid" id="gym-moves-grid"></div>
+
+  <div class="section-label" style="margin-top:1rem;">Gerakan bersama — couple workout</div>
+  <div class="move-grid" id="couple-moves-grid"></div>
+</div>
+
+<!-- RECAP -->
+<div id="section-recap" class="content-section">
+  <div class="section-label">Tambah sesi workout</div>
+  <div class="recap-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Untuk siapa</label>
+        <select class="form-select" id="recap-who">
+          <option value="bride">Puri (Bride)</option>
+          <option value="groom">Fiqar (Groom)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal</label>
+        <input type="date" class="form-input" id="recap-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Jenis workout</label>
+        <select class="form-select" id="recap-type">
+          <option>Yoga</option>
+          <option>Pilates</option>
+          <option>Gym — Strength</option>
+          <option>Cardio</option>
+          <option>Mini-workout sholat</option>
+          <option>Stretching</option>
+          <option>Couple workout</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Durasi (menit)</label>
+        <input type="number" class="form-input" id="recap-duration" placeholder="45" min="1">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Mood</label>
+        <select class="form-select" id="recap-mood">
+          <option>💪 Semangat banget</option>
+          <option>😊 Senang & ringan</option>
+          <option>😐 Biasa aja</option>
+          <option>😴 Capek tapi puas</option>
+          <option>🌟 Luar biasa!</option>
+          <option>😓 Berat tapi selesai</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Catatan singkat</label>
+        <input type="text" class="form-input" id="recap-note" placeholder="misal: fokus glutes hari ini">
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveRecap()"><i class="ti ti-device-floppy" aria-hidden="true"></i> Simpan sesi</button>
+  </div>
+
+  <div class="section-label">Riwayat sesi</div>
+  <div id="log-list"></div>
+
+  <div class="section-label" style="margin-top:1rem;">Progress per jenis workout</div>
+  <div class="progress-bar-wrap" id="type-progress"></div>
+</div>
+
+<!-- TIPS -->
+<div id="section-tips" class="content-section">
+  <div class="section-label">Tips pre-wedding fitness untuk Puri & Fiqar</div>
+  <div class="tips-list" id="tips-list"></div>
+</div>
+
+</div>
+
+<script>
+const TODAY = new Date();
+const todayKey = TODAY.toISOString().split('T')[0];
+const DAYS = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+let currentProfile = 'bride';
+
+const STREAK_QUOTES = [
+  { day: 0, text: "Setiap perjalanan indah dimulai dari satu langkah. Mulailah hari ini, untuk kita.", attr: "Hari pertama selalu yang paling berani." },
+  { day: 1, text: "Satu hari sudah cukup membuktikan bahwa kamu serius — dan itu sudah membuat Fiqar/Puri bangga.", attr: "Konsistensi dimulai dari hari pertama." },
+  { day: 2, text: "Dua hari berturut-turut. Kebiasaan sedang terbentuk — seperti cinta yang semakin dalam.", attr: "Dua langkah kecil, satu ikatan yang kuat." },
+  { day: 3, text: "Tiga hari! Ilmuwan bilang tiga hari pertama adalah yang terberat. Kamu sudah melewatinya.", attr: "Kamu lebih kuat dari yang kamu kira." },
+  { day: 5, text: "Lima hari penuh semangat. Sekarang tubuhmu mulai merasakan perubahan — dan hatimu juga.", attr: "Lima hari lebih baik dari nol hari." },
+  { day: 7, text: "Satu minggu penuh! Ini bukan lagi eksperimen — ini adalah gaya hidupmu sekarang.", attr: "7 hari streak — kamu luar biasa." },
+  { day: 10, text: "Sepuluh hari. Bayangkan dirimu di hari pernikahan — tegap, bersinar, percaya diri. Itu hasil dari hari-hari seperti ini.", attr: "Setiap tetes keringat adalah investasi untuk hari istimewa." },
+  { day: 14, text: "Dua minggu tanpa putus. Kamu sudah melewati titik di mana kebanyakan orang menyerah — teruskan!", attr: "14 hari konsistensi = karakter baru yang terbentuk." },
+  { day: 21, text: "21 hari — selamat, habit baru resmi terbentuk! Ini bukan lagi latihan, ini sudah menjadi bagian dari dirimu.", attr: "Peneliti bilang 21 hari membentuk kebiasaan. Kamu membuktikannya." },
+  { day: 30, text: "30 hari. Satu bulan penuh dedikasi untuk dirimu dan untuk cinta yang sedang kalian bangun bersama.", attr: "Sebulan lebih kuat, lebih siap, lebih bersinar." },
+  { day: 45, text: "45 hari! Perubahan fisik sudah nyata sekarang. Tapi yang lebih penting — mentalmu juga jauh lebih kuat.", attr: "Disiplin adalah bentuk cinta pada diri sendiri." },
+  { day: 60, text: "60 hari berturut-turut. Kamu adalah inspirasi — untuk pasanganmu, dan untuk semua yang mengenalmu.", attr: "Dua bulan konsistensi adalah pencapaian yang langka." },
+  { day: 90, text: "90 hari. Tiga bulan. Kamu sudah berubah menjadi versi terbaik dirimu — dan kamu belum berhenti.", attr: "90 hari = transformasi nyata. Hati yang bangga menantimu di altar." }
+];
+
+function getStreakQuote(streak) {
+  let best = STREAK_QUOTES[0];
+  for (let q of STREAK_QUOTES) { if (streak >= q.day) best = q; }
+  return best;
+}
+
+const PRAYERS_BRIDE = [
+  { id: 'subuh', name: 'Subuh', time: '04:30 – 05:00', move: 'Cat-Cow 10× + Child\'s Pose 30 detik — pindah ke perut & spine', dur: '5 menit' },
+  { id: 'dzuhur', name: 'Dzuhur', time: '12:00 – 12:30', move: 'Tricep Dip 10× (kursi) + Knee Push-Up 10× — lengan & dada', dur: '7 menit' },
+  { id: 'ashar', name: 'Ashar', time: '15:30 – 16:00', move: 'Sumo Squat 12× + Pilates Leg Circle — paha dalam & glutes', dur: '6 menit' },
+  { id: 'maghrib', name: 'Maghrib', time: '18:00 – 18:30', move: 'Plank 30 det + Bicycle Crunch 15× — perut & core', dur: '5 menit' },
+  { id: 'isya', name: 'Isya', time: '19:30 – 20:00', move: 'Seated Twist + Chest Opener Stretch — relaksasi & postur', dur: '7 menit' }
+];
+const PRAYERS_GROOM = [
+  { id: 'subuh', name: 'Subuh', time: '04:30 – 05:00', move: 'Jumping Jack 20× + Cat-Cow 10× — full body warm-up', dur: '5 menit' },
+  { id: 'dzuhur', name: 'Dzuhur', time: '12:00 – 12:30', move: 'Push-Up 15× + Diamond Push-Up 10× — dada & tricep', dur: '7 menit' },
+  { id: 'ashar', name: 'Ashar', time: '15:30 – 16:00', move: 'Squat Jump 12× + Hip Thrust 15× — pinggul & quads', dur: '7 menit' },
+  { id: 'maghrib', name: 'Maghrib', time: '18:00 – 18:30', move: 'Plank 45 det + V-Up 12× — core & perut', dur: '6 menit' },
+  { id: 'isya', name: 'Isya', time: '19:30 – 20:00', move: 'Standing Forward Fold + Hip Flexor Stretch — recovery', dur: '7 menit' }
+];
+
+const SCHEDULES_BRIDE = [
+  { time: '06:00', title: 'Yoga Pagi', desc: 'Sun Salutation 3–5 putaran + Warrior flow', focus: 'Postur, fleksibilitas, lengan', tag: 'yoga', days: 'Senin, Rabu, Jumat' },
+  { time: '06:30', title: 'Pilates Core & Paha', desc: 'Roll-Up, Leg Circle, Bridge Pulse — fokus perut & paha', focus: 'Perut, paha dalam, glutes', tag: 'pilates', days: 'Selasa, Kamis' },
+  { time: '16:30', title: 'Upper Body Ringan', desc: 'Dumbbell ringan: curl, lateral raise, tricep extension', focus: 'Lengan & dada', tag: 'gym', days: 'Senin, Kamis' },
+  { time: '16:30', title: 'Cardio Ringan', desc: 'Incline walk 30 menit atau Zumba', focus: 'Fat burn keseluruhan', tag: 'cardio', days: 'Rabu, Sabtu' },
+  { time: '21:00', title: 'Evening Stretching', desc: 'Yin yoga atau stretching 10–15 menit sebelum tidur', focus: 'Recovery & kualitas tidur', tag: 'yoga', days: 'Setiap hari' }
+];
+const SCHEDULES_GROOM = [
+  { time: '06:00', title: 'Full Body Compound', desc: 'Squat, Deadlift, Bench Press — compound movement', focus: 'All body strength', tag: 'gym', days: 'Senin, Rabu, Jumat' },
+  { time: '06:00', title: 'Core & Abs Blast', desc: 'Plank variations, V-up, Russian twist, Hanging knee raise', focus: 'Perut & core', tag: 'gym', days: 'Selasa, Sabtu' },
+  { time: '16:30', title: 'Upper Body Push/Pull', desc: 'Chest press, Incline DB press, Pull-up / Row', focus: 'Dada & punggung', tag: 'gym', days: 'Selasa, Kamis' },
+  { time: '16:30', title: 'Hip & Leg Day', desc: 'Hip thrust, Bulgarian split squat, Cable kickback', focus: 'Pinggul & glutes', tag: 'gym', days: 'Rabu, Sabtu' },
+  { time: '21:00', title: 'Foam Roll & Stretching', desc: 'Foam rolling + static stretching 10 menit', focus: 'Recovery otot', tag: 'cardio', days: 'Setiap hari' }
+];
+
+const CHECKLIST = [
+  { id: 'water', text: 'Minum air minimal 2 liter', cat: 'Hidrasi', moodQ: 'Seberapa segar badanmu setelah cukup minum air hari ini? Ada perbedaan yang terasa?' },
+  { id: 'protein', text: 'Konsumsi protein cukup (ayam, telur, ikan, tahu, tempe)', cat: 'Nutrisi', moodQ: 'Makananmu hari ini sudah mendukung tujuanmu? Bagaimana perasaanmu soal pilihan makan hari ini?' },
+  { id: 'sleep', text: 'Tidur berkualitas 7–8 jam', cat: 'Recovery', moodQ: 'Bagaimana kualitas tidurmu semalam? Ada yang mengganggu atau kamu merasa benar-benar istirahat?' },
+  { id: 'steps', text: 'Jalan kaki minimal 7.000 langkah', cat: 'Aktif', moodQ: 'Bagaimana energimu sepanjang hari? Aktif bergerak terasa mudah atau berat hari ini?' },
+  { id: 'sugar', text: 'Batasi gula & makanan olahan hari ini', cat: 'Nutrisi', moodQ: 'Apakah ada momen godaan hari ini? Bagaimana kamu mengatasinya — atau tidak? Ceritakan.' },
+  { id: 'stretch', text: 'Evening stretching sebelum tidur', cat: 'Recovery', moodQ: 'Bagaimana perasaan tubuhmu setelah stretching? Area mana yang terasa tegang hari ini?' },
+  { id: 'mindset', text: 'Luangkan 5 menit refleksi / journaling', cat: 'Mindset', moodQ: 'Satu hal yang kamu syukuri hari ini soal tubuh, kesehatan, atau persiapan pernikahanmu?' },
+  { id: 'couple', text: 'Kirim semangat ke pasangan hari ini', cat: 'Bonding', moodQ: 'Bagaimana perasaanmu setelah terhubung dengan pasangan? Apa yang ingin kamu sampaikan tapi belum?' }
+];
+
+const YOGA_BRIDE = [
+  { name: 'Pilates Roll-Up', type: 'pilates', focus: 'Perut', desc: 'Berbaring, angkat tubuh pelan vertebra per vertebra ke posisi duduk. Kuatkan rektus abdominis.', meta: '10 rep × 3 set' },
+  { name: 'Leg Circle (Pilates)', type: 'pilates', focus: 'Paha dalam', desc: 'Angkat kaki 90°, buat lingkaran besar. Stabilisasi core sembari aktifkan adduktor & hip flexor.', meta: '5 lingkaran × 2 arah' },
+  { name: 'Tricep Dip', type: 'gym', focus: 'Lengan belakang', desc: 'Gunakan kursi kuat. Turunkan tubuh sambil siku ke belakang. Isolasi trisep efektif.', meta: '12 rep × 3 set' },
+  { name: 'Butterfly Chest Opener', type: 'yoga', focus: 'Dada & bahu', desc: 'Duduk bersila, tautkan tangan di belakang punggung, angkat dada ke atas. Buka chest.', meta: '30 detik × 3' },
+  { name: 'Sumo Squat Pulse', type: 'pilates', focus: 'Paha dalam & glutes', desc: 'Kaki lebar keluar, turun ke squat, pulse 20× di bawah. Bakar inner thigh & glutes.', meta: '20 pulse × 3 set' },
+  { name: 'Plank to Side Plank', type: 'gym', focus: 'Perut & oblique', desc: 'Dari plank, rotasi ke side plank kiri lalu kanan. Aktifkan oblique & serratus anterior.', meta: '8 rep tiap sisi × 3' }
+];
+
+const GYM_GROOM = [
+  { name: 'Barbell Back Squat', type: 'gym', focus: 'All body + pinggul', desc: 'Compound movement utama. Aktifkan quads, glutes, core, dan upper back secara bersamaan.', meta: '5 rep × 5 set (berat sedang)' },
+  { name: 'Incline Dumbbell Press', type: 'gym', focus: 'Dada atas', desc: 'Tidur di bangku inklinasi 30–45°. Tekan dumbbell ke atas. Targetkan dada atas & bahu depan.', meta: '10 rep × 4 set' },
+  { name: 'Hip Thrust (Banded)', type: 'gym', focus: 'Pinggul & glutes', desc: 'Punggung atas di bangku, dorong pinggul ke atas dengan beban di pelvis. Isolasi glutes maksimal.', meta: '15 rep × 4 set' },
+  { name: 'Cable Crunch', type: 'gym', focus: 'Perut', desc: 'Berlutut di cable machine, tarik rope ke bawah sambil curl torso. Beban bisa disesuaikan.', meta: '15 rep × 3 set' },
+  { name: 'Pull-Up / Assisted Pull-Up', type: 'gym', focus: 'Upper body', desc: 'Tarik tubuh ke atas hingga dagu melewati bar. Aktifkan lats, bicep, dan core.', meta: '5–10 rep × 4 set' },
+  { name: 'Romanian Deadlift', type: 'gym', focus: 'Pinggul & hamstring', desc: 'Engsel di pinggul, turunkan beban dengan punggung lurus. Posterior chain & hip hinge.', meta: '10 rep × 4 set' }
+];
+
+const PRAYER_MOVES = [
+  { name: 'Cat-Cow Breath', type: 'yoga', focus: 'Spine & perut', desc: 'Tarik napas lengkungkan punggung (cow), buang napas bulatkan (cat). Mobilitas spine setelah sujud.', meta: '10 rep × 2 set' },
+  { name: 'Child\'s Pose', type: 'yoga', focus: 'Lower back', desc: 'Duduk di tumit, rentangkan tangan ke depan, dahi ke lantai. Dekompresi spine setelah sholat.', meta: '30 detik hold' },
+  { name: 'Wall Push-Up', type: 'gym', focus: 'Dada & lengan', desc: 'Berdiri, letakkan tangan di dinding, lakukan push-up. Aktivasi pectoral tanpa alat.', meta: '15 rep × 2 set' },
+  { name: 'Glute Bridge', type: 'gym', focus: 'Pinggul & glutes', desc: 'Berbaring, kaki ditekuk, angkat pinggul sampai badan lurus. Core + glutes dalam 1 gerakan.', meta: '15 rep × 2 set' },
+  { name: 'Plank Hold', type: 'gym', focus: 'Core', desc: 'Tahan posisi plank dengan siku. Jaga napas dan pinggul sejajar. Efisien, efektif.', meta: '30–45 detik × 2' },
+  { name: 'Seated Spinal Twist', type: 'yoga', focus: 'Perut & punggung', desc: 'Duduk bersila atau di kursi, putar torso ke kanan lalu kiri. Pijat organ pencernaan.', meta: '30 detik × 2 sisi' }
+];
+
+const COUPLE_MOVES = [
+  { name: 'Partner Yoga — Seated Back Stretch', type: 'yoga', focus: 'Couple', desc: 'Duduk berhadapan, kaki saling menyentuh, pegang tangan, satu pihak condong ke belakang sementara pasangan tahan. Gantian.', meta: '30 detik × 2 sisi' },
+  { name: 'Couple Plank Hold', type: 'gym', focus: 'Core bersama', desc: 'Plank berhadapan, tangan saling menyentuh di tengah — tahan 30 detik sambil saling menatap. Seru & kompetitif!', meta: '30–45 detik × 3' },
+  { name: 'Resistance Band Row Together', type: 'gym', focus: 'Upper body', desc: 'Pegang ujung resistance band yang sama, tarik bergantian seperti mendayung. Koordinasi & kekuatan.', meta: '15 rep tiap sisi × 3' },
+  { name: 'Couple Morning Walk', type: 'cardio', focus: 'Bonding + aktif', desc: 'Jalan kaki pagi 20–30 menit bersama. Low intensity, high connection. Sambil ngobrol soal pernikahan.', meta: '20–30 menit' }
+];
+
+const TIPS = [
+  { title: 'Konsistensi > intensitas', text: 'Lebih baik 30 menit setiap hari daripada 2 jam sekali seminggu. Tubuh proporsional dibangun dari kebiasaan kecil yang dijaga.' },
+  { title: 'Puri: yoga + pilates untuk postur gaun', text: 'Fokus chest opener, shoulder blade retraction, dan core pilates. Postur tegak di hari pernikahan jauh lebih berkesan daripada sekadar tubuh kurus.' },
+  { title: 'Fiqar: compound movement untuk semua otot', text: 'Squat, deadlift, push-up, dan pull-up mengaktifkan ratusan otot sekaligus. Lebih efisien dari isolasi dan membangun tubuh proporsional lebih cepat.' },
+  { title: 'Mini-workout setelah sholat adalah kekuatan tersembunyi', text: '5–10 menit × 5 waktu sholat = 35–50 menit aktivitas harian yang terakumulasi. Tanpa harus pergi ke gym, tanpa pakaian khusus.' },
+  { title: 'Hidrasi sebelum dan setelah workout', text: 'Minum 500ml air 30 menit sebelum latihan. Dehidrasi 2% saja sudah menurunkan performa 20% dan memperlambat recovery.' },
+  { title: 'Workout bersama = bonding yang kuat', text: 'Penelitian menunjukkan pasangan yang berolahraga bersama 40% lebih konsisten. Jadikan "couple workout" satu momen spesial seminggu.' },
+  { title: 'Nutrisi untuk Puri — protein + antioksidan', text: 'Perbanyak protein lean (ayam, ikan, telur) untuk otot lengan & paha. Tambah sayuran berwarna untuk kulit bercahaya di hari pernikahan.' },
+  { title: 'Nutrisi untuk Fiqar — kalori cukup untuk muscle gain', text: 'Surplus kalori ringan (200–300 kcal di atas maintenance) dengan protein tinggi mendukung pertumbuhan otot all body secara proporsional.' },
+  { title: 'Rest day adalah bagian dari program', text: 'Otot tumbuh dan pulih saat istirahat, bukan saat latihan. Jadwalkan 1–2 hari rest dan gunakan untuk stretching ringan atau jalan santai.' }
+];
+
+let state = { bride: { prayerChecks:{}, schedChecks:{}, checklist:{}, moodNotes:{}, moodEmojis:{}, weekDays:{}, sessions:[] }, groom: { prayerChecks:{}, schedChecks:{}, checklist:{}, moodNotes:{}, moodEmojis:{}, weekDays:{}, sessions:[] } };
+
+function loadState() { try { const s = localStorage.getItem('puri_fiqar_workout'); if (s) state = JSON.parse(s); } catch(e){} }
+function saveState() { try { localStorage.setItem('puri_fiqar_workout', JSON.stringify(state)); } catch(e){} }
+
+function getP() { return currentProfile === 'both' ? 'bride' : currentProfile; }
+
+function renderPrayerGrid() {
+  const grid = document.getElementById('prayer-grid');
+  if (!grid) return;
+  const p = getP();
+  const prayers = p === 'groom' ? PRAYERS_GROOM : PRAYERS_BRIDE;
+  grid.innerHTML = prayers.map(pr => {
+    const checked = state[p].prayerChecks[todayKey+'_'+pr.id] || false;
+    return `<div class="prayer-card ${checked ? 'done '+(p==='bride'?'bride':'') : ''}">
+      <div class="prayer-name">${pr.name}</div>
+      <div class="prayer-time">${pr.time}</div>
+      <div class="prayer-move ${p==='bride'?'bride':''}">${pr.move}</div>
+      <div class="prayer-dur">${pr.dur}</div>
+      <button class="check-btn ${checked?'checked '+(p==='bride'?'bride':''):''}" onclick="togglePrayer('${pr.id}')">
+        ${checked ? '<i class="ti ti-check" aria-hidden="true"></i> Selesai!' : 'Tandai selesai'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function togglePrayer(id) {
+  const p = getP();
+  const k = todayKey+'_'+id;
+  state[p].prayerChecks[k] = !state[p].prayerChecks[k];
+  saveState(); renderPrayerGrid(); updateStats(); updateAvg();
+}
+
+function renderJadwal() {
+  renderPrayerGrid(); renderScheduleGrid(); renderChecklist();
+}
+
+function renderScheduleGrid() {
+  const grid = document.getElementById('schedule-grid');
+  if (!grid) return;
+  const p = getP();
+  const scheds = p === 'groom' ? SCHEDULES_GROOM : SCHEDULES_BRIDE;
+  grid.innerHTML = scheds.map((s, i) => {
+    const checked = state[p].schedChecks[todayKey+'_'+i] || false;
+    const tagClass = s.tag === 'yoga' ? 'tag-yoga' : s.tag === 'pilates' ? 'tag-pilates' : s.tag === 'gym' ? 'tag-gym' : 'tag-cardio';
+    return `<div class="sched-card">
+      <div class="sched-time">${s.time}</div>
+      <div>
+        <div class="sched-title">${s.title}</div>
+        <div class="sched-desc">${s.desc}</div>
+        <div class="sched-focus">${s.focus}</div>
+        <div style="margin-top:4px; font-size:9px; color:var(--color-text-secondary)">${s.days}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        <span class="sched-tag ${tagClass}">${s.tag}</span>
+        <button class="check-btn ${checked?'checked':''}" style="width:75px" onclick="toggleSched(${i})">
+          ${checked ? '<i class="ti ti-check" aria-hidden="true"></i>' : 'Selesai'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSched(i) {
+  const p = getP();
+  const k = todayKey+'_'+i;
+  state[p].schedChecks[k] = !state[p].schedChecks[k];
+  saveState(); renderScheduleGrid(); updateStats(); updateAvg();
+}
+
+function renderChecklist() {
+  const wrap = document.getElementById('checklist-wrap');
+  if (!wrap) return;
+  const p = getP();
+  wrap.innerHTML = CHECKLIST.map(item => {
+    const checked = state[p].checklist[todayKey+'_'+item.id] || false;
+    const note = state[p].moodNotes[todayKey+'_'+item.id] || '';
+    const emo = state[p].moodEmojis[todayKey+'_'+item.id] || '';
+    const emojis = ['😊','💪','😐','😴','🌟','😓','😌','❤️'];
+    const catColors = {Hidrasi:'#dce8fc',Nutrisi:'#EDD5D5',Recovery:'#C8DEC9',Aktif:'#EDE0BC',Mindset:'#e8e0f0',Bonding:'#faeaea'};
+    const catTxtColors = {Hidrasi:'#1a4a8a',Nutrisi:'#7A3A3A',Recovery:'#2A5A2E',Aktif:'#6a4800',Mindset:'#5a3a7a',Bonding:'#8B3A3A'};
+    const bg = catColors[item.cat]||'#eee';
+    const fg = catTxtColors[item.cat]||'#333';
+    return `<div class="checklist-item ${checked?'checked':''}" id="cli_${item.id}">
+      <div class="checklist-top" onclick="toggleCheck('${item.id}')">
+        <input type="checkbox" ${checked?'checked':''} onclick="event.stopPropagation();toggleCheck('${item.id}')">
+        <span class="checklist-text">${item.text}</span>
+        <span class="checklist-cat" style="background:${bg};color:${fg};padding:2px 7px;border-radius:10px">${item.cat}</span>
+      </div>
+      <div class="checklist-mood">
+        <div class="mood-label">${item.moodQ}</div>
+        <div class="mood-emojis">${emojis.map(e=>`<button class="mood-emoji ${emo===e?'sel':''}" onclick="setEmoji('${item.id}','${e}')">${e}</button>`).join('')}</div>
+        <textarea class="mood-note-input" rows="2" placeholder="Tulis perasaanmu di sini..." onchange="saveNote('${item.id}',this.value)">${note}</textarea>
+        <div class="mood-saved" id="saved_${item.id}">Tersimpan ✓</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(id) {
+  const p = getP();
+  const k = todayKey+'_'+id;
+  state[p].checklist[k] = !state[p].checklist[k];
+  saveState(); renderChecklist(); updateAvg();
+}
+
+function setEmoji(id, emoji) {
+  const p = getP();
+  state[p].moodEmojis[todayKey+'_'+id] = emoji;
+  saveState(); renderChecklist();
+}
+
+function saveNote(id, val) {
+  const p = getP();
+  state[p].moodNotes[todayKey+'_'+id] = val;
+  saveState();
+  const el = document.getElementById('saved_'+id);
+  if (el) { el.style.display='block'; setTimeout(()=>{ el.style.display='none'; }, 1500); }
+}
+
+function updateAvg() {
+  const p = getP();
+  const last7 = [];
+  for (let i=0;i<7;i++) { const d=new Date(TODAY); d.setDate(d.getDate()-i); last7.push(d.toISOString().split('T')[0]); }
+  let pt=0, st=0, ct=0;
+  const scheds = p==='groom' ? SCHEDULES_GROOM : SCHEDULES_BRIDE;
+  const prayers = p==='groom' ? PRAYERS_GROOM : PRAYERS_BRIDE;
+  last7.forEach(dk => {
+    pt += prayers.filter(pr=>state[p].prayerChecks[dk+'_'+pr.id]).length / 5;
+    st += scheds.filter((_,i)=>state[p].schedChecks[dk+'_'+i]).length / scheds.length;
+    ct += CHECKLIST.filter(c=>state[p].checklist[dk+'_'+c.id]).length / CHECKLIST.length;
+  });
+  document.getElementById('avg-prayer').textContent = Math.round(pt/7*100)+'%';
+  document.getElementById('avg-sched').textContent = Math.round(st/7*100)+'%';
+  document.getElementById('avg-check').textContent = Math.round(ct/7*100)+'%';
+}
+
+function getStreak(profile) {
+  let streak=0, d=new Date(TODAY);
+  const prayers = profile==='groom' ? PRAYERS_GROOM : PRAYERS_BRIDE;
+  for (let i=0;i<366;i++) {
+    const dk = d.toISOString().split('T')[0];
+    const ok = prayers.some(p=>state[profile].prayerChecks[dk+'_'+p.id]) || Object.keys(state[profile].schedChecks).some(k=>k.startsWith(dk));
+    if (!ok) break;
+    streak++; d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function updateStats() {
+  const profiles = currentProfile==='both' ? ['bride','groom'] : [currentProfile];
+  const p = getP();
+  const prayers = p==='groom' ? PRAYERS_GROOM : PRAYERS_BRIDE;
+  let tp=0;
+  profiles.forEach(pr => prayers.forEach(prayer => { if(state[pr].prayerChecks[todayKey+'_'+prayer.id]) tp++; }));
+  const maxP = 5*profiles.length;
+  document.getElementById('stat-prayer').textContent = `${tp}/${maxP}`;
+  document.getElementById('fill-prayer').style.width = Math.round(tp/maxP*100)+'%';
+  
+  const weekAgo = new Date(TODAY-7*24*60*60*1000);
+  let ws = profiles.reduce((a,pr) => a+(state[pr].sessions||[]).filter(s=>new Date(s.date)>=weekAgo).length, 0);
+  document.getElementById('stat-week').textContent = ws;
+  document.getElementById('fill-week').style.width = Math.min(100,Math.round(ws/14*100))+'%';
+  
+  let ts = profiles.reduce((a,pr)=>a+(state[pr].sessions||[]).length, 0);
+  document.getElementById('stat-total').textContent = ts;
+  document.getElementById('fill-total').style.width = Math.min(100,Math.round(ts/100*100))+'%';
+  
+  const mainP = profiles[0];
+  const streak = getStreak(mainP);
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('fill-streak').style.width = Math.min(100,Math.round(streak/90*100))+'%';
+  
+  document.getElementById('streak-big').textContent = streak;
+  document.getElementById('streak-name-label').textContent = `hari streak — ${currentProfile==='bride'?'Puri':currentProfile==='groom'?'Fiqar':'Puri & Fiqar'}`;
+  const q = getStreakQuote(streak);
+  document.getElementById('streak-q-text').textContent = '"' + q.text + '"';
+  document.getElementById('streak-q-attr').textContent = '— ' + q.attr;
+  
+  ['bride','groom'].forEach(pr => {
+    const pre = pr==='bride'?'b':'g';
+    const t = (state[pr].sessions||[]).length;
+    const strk = getStreak(pr);
+    const wk = (state[pr].sessions||[]).filter(s=>new Date(s.date)>=weekAgo).length;
+    const prc = (pr==='bride'?PRAYERS_BRIDE:PRAYERS_GROOM).filter(prayer=>state[pr].prayerChecks[todayKey+'_'+prayer.id]).length;
+    document.getElementById(`${pre}-total`).textContent = t;
+    document.getElementById(`${pre}-streak`).textContent = strk+' hari';
+    document.getElementById(`${pre}-week`).textContent = wk+' sesi';
+    document.getElementById(`${pre}-prayer`).textContent = prc+'/5';
+  });
+}
+
+function renderWeeklyGrid() {
+  const grid = document.getElementById('weekly-grid');
+  if (!grid) return;
+  const p = getP();
+  const prayers = p==='groom' ? PRAYERS_GROOM : PRAYERS_BRIDE;
+  grid.innerHTML = '';
+  for (let i=6;i>=0;i--) {
+    const d=new Date(TODAY); d.setDate(d.getDate()-i);
+    const dk=d.toISOString().split('T')[0];
+    const done = prayers.some(pr=>state[p].prayerChecks[dk+'_'+pr.id]) || Object.keys(state[p].schedChecks).some(k=>k.startsWith(dk));
+    const isToday = dk===todayKey;
+    grid.innerHTML += `<div class="day-box">
+      <div class="day-name">${DAYS[d.getDay()]}</div>
+      <div class="day-circle ${done?'done '+(p==='bride'?'bride':''):''} ${isToday?'today':''}">${d.getDate()}</div>
+    </div>`;
+  }
+}
+
+function renderMoveGrids() {
+  const render = (moves, id) => {
+    const g = document.getElementById(id);
+    if (!g) return;
+    const tagMap = {yoga:'tag-yoga',pilates:'tag-pilates',gym:'tag-gym',cardio:'tag-cardio'};
+    g.innerHTML = moves.map(m => `<div class="move-card">
+      <span class="move-type-tag ${tagMap[m.type]||'tag-gym'}">${m.type}</span>
+      <div class="move-name">${m.name}</div>
+      <div class="move-desc">${m.desc}</div>
+      <div class="move-meta">${m.meta}</div>
+      <div class="move-focus">Fokus: ${m.focus}</div>
+    </div>`).join('');
+  };
+  render(PRAYER_MOVES, 'prayer-moves-grid');
+  render(YOGA_BRIDE, 'yoga-moves-grid');
+  render(GYM_GROOM, 'gym-moves-grid');
+  render(COUPLE_MOVES, 'couple-moves-grid');
+}
+
+function renderTips() {
+  const tl = document.getElementById('tips-list');
+  if (!tl) return;
+  tl.innerHTML = TIPS.map(t=>`<div class="tip-card"><div class="tip-title">${t.title}</div><div class="tip-text">${t.text}</div></div>`).join('');
+}
+
+function saveRecap() {
+  const who = document.getElementById('recap-who').value;
+  const date = document.getElementById('recap-date').value;
+  const type = document.getElementById('recap-type').value;
+  const dur = parseInt(document.getElementById('recap-duration').value);
+  const mood = document.getElementById('recap-mood').value;
+  const note = document.getElementById('recap-note').value;
+  if (!date || !dur) { alert('Isi tanggal dan durasi terlebih dahulu!'); return; }
+  if (!state[who].sessions) state[who].sessions=[];
+  state[who].sessions.unshift({date,type,duration:dur,mood,note,id:Date.now()});
+  saveState(); renderLog(); updateStats(); updateTypeProgress();
+  document.getElementById('recap-duration').value='';
+  document.getElementById('recap-note').value='';
+}
+
+function renderLog() {
+  const ll = document.getElementById('log-list');
+  if (!ll) return;
+  const all = [
+    ...(state.bride.sessions||[]).map(s=>({...s,who:'bride'})),
+    ...(state.groom.sessions||[]).map(s=>({...s,who:'groom'}))
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,25);
+  if (!all.length) { ll.innerHTML='<div style="font-size:13px;color:var(--color-text-secondary);padding:12px">Belum ada sesi. Yuk mulai catat!</div>'; return; }
+  ll.innerHTML = all.map(s=>`<div class="log-entry log-who-${s.who}">
+    <div>
+      <div class="log-info">${s.type} · ${s.who==='bride'?'Puri':'Fiqar'}</div>
+      <div class="log-detail">${s.duration} menit · ${s.mood}${s.note?' · '+s.note:''}</div>
+    </div>
+    <div>
+      <div class="log-date">${s.date}</div>
+      <button class="delete-btn" onclick="delSession('${s.who}',${s.id})">hapus</button>
+    </div>
+  </div>`).join('');
+}
+
+function delSession(who, id) {
+  state[who].sessions=(state[who].sessions||[]).filter(s=>s.id!==id);
+  saveState(); renderLog(); updateStats(); updateTypeProgress();
+}
+
+function updateTypeProgress() {
+  const wrap = document.getElementById('type-progress');
+  if (!wrap) return;
+  const all=[...(state.bride.sessions||[]),...(state.groom.sessions||[])];
+  const types={};
+  all.forEach(s=>{ types[s.type]=(types[s.type]||0)+1; });
+  const max=Math.max(...Object.values(types),1);
+  const colors={'Yoga':'#C48B8B','Pilates':'#C9A84C','Gym — Strength':'#7A9E7E','Cardio':'#6A9EC5','Couple workout':'#9A7A9A'};
+  wrap.innerHTML=Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<div class="progress-item">
+    <div class="progress-header"><span class="progress-name">${t}</span><span class="progress-pct">${c} sesi</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${Math.round(c/max*100)}%;background:${colors[t]||'#7A9E7E'}"></div></div>
+  </div>`).join('');
+  if (!Object.keys(types).length) wrap.innerHTML='<div style="font-size:12px;color:var(--color-text-secondary)">Belum ada data untuk dirangkum.</div>';
+}
+
+function setProfile(p, btn) {
+  currentProfile = p;
+  document.querySelectorAll('.ptab').forEach(t=>{ t.classList.remove('active','bride','groom','both'); });
+  btn.classList.add('active');
+  if (p==='bride') btn.classList.add('bride');
+  else if (p==='groom') btn.classList.add('groom');
+  else btn.classList.add('both');
+  renderPrayerGrid(); renderScheduleGrid(); renderChecklist(); renderWeeklyGrid(); updateStats(); updateAvg();
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id==='jadwal') renderJadwal();
+  if (id==='recap') { renderLog(); updateTypeProgress(); }
+}
+
+document.getElementById('recap-date').value = todayKey;
+loadState();
+renderPrayerGrid();
+renderScheduleGrid();
+renderChecklist();
+renderWeeklyGrid();
+renderMoveGrids();
+renderTips();
+renderLog();
+updateStats();
+updateAvg();
+updateTypeProgress();
+
+const daysLeft = Math.ceil((new Date('2099-01-01') - TODAY) / (1000*60*60*24));
+document.getElementById('countdown-badge').textContent = 'Tanggal belum ditentukan — nikmati setiap hari persiapan 🌿';
+const heroQuotes = [
+  "Tubuh yang sehat adalah hadiah terbaik yang bisa kalian berikan satu sama lain di hari istimewa nanti.",
+  "Setiap gerakan hari ini adalah doa diam-diam untuk pernikahan yang indah.",
+  "Bukan soal sempurna — tapi soal hadir dengan sepenuh hati dan tubuh yang terjaga.",
+  "Puri & Fiqar, saat kalian berkeringat bersama, kalian sedang membangun pondasi yang kuat."
+];
+document.getElementById('hero-quote').textContent = '"' + heroQuotes[new Date().getDay() % heroQuotes.length] + '"';
+</script>
+</body>
+</html>
